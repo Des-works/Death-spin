@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin the Wheel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto 30px;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5));
+        }
+
+        .wheel-container.spinning {
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px) rotate(-0.5deg); }
+            75% { transform: translateX(2px) rotate(0.5deg); }
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #333;
+            position: relative;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .wheel.spinning {
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        .segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .segment-text {
+            position: absolute;
+            font-weight: bold;
+            font-size: 16px;
+            color: #000;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.3);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #ff4444;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+            animation: pointerBounce 0.3s infinite alternate;
+        }
+
+        @keyframes pointerBounce {
+            from { transform: translateX(-50%) translateY(0); }
+            to { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        .wheel-container.spinning .pointer {
+            animation: pointerShake 0.1s infinite;
+        }
+
+        @keyframes pointerShake {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-3px); }
+        }
+
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #333 0%, #555 100%);
+            border-radius: 50%;
+            border: 4px solid #fff;
+            z-index: 5;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        .spin-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .spin-button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 7px 25px rgba(102, 126, 234, 0.6);
+            animation: none;
+        }
+
+        .spin-button:active {
+            transform: translateY(0);
+        }
+
+        .spin-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+            animation: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .result.show {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .segment-text {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Would you spin? 🎰</h1>
+        
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+            <div class="center-circle"></div>
+        </div>
+
+        <button class="spin-button" id="spinBtn">SPIN THE WHEEL</button>
+        
+        <div class="result" id="result">Death or a chance at at luxury</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultDiv = document.getElementById('result');
+
+        const segments = [
+            { text: '500k €', color: '#ffffff' },
+            { text: 'Death 💀', color: '#000000' },
+            { text: '10 Bil. €', color: '#ffffff' },
+            { text: '1 Bil. €', color: '#ffffff' },
+            { text: '100 Mio €', color: '#ffffff' },
+            { text: '10 Mio €', color: '#ffffff' },
+            { text: '1 Mio €', color: '#ffffff' },
+            { text: '1 Bil. €', color: '#ffffff' }
+        ];
+
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        function drawWheel() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width / 2 - 10;
+            const segmentAngle = (Math.PI * 2) / segments.length;
+
+            segments.forEach((segment, index) => {
+                const startAngle = segmentAngle * index - Math.PI / 2;
+                const endAngle = startAngle + segmentAngle;
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = segment.color;
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + segmentAngle / 2);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = segment.color === '#000000' ? '#ffffff' : '#000000';
+                ctx.font = 'bold 18px Arial';
+                ctx.fillText(segment.text, radius * 0.65, 5);
+                ctx.restore();
+            });
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            spinBtn.disabled = true;
+            resultDiv.textContent = 'Spinning...';
+            resultDiv.classList.remove('show');
+
+            const spins = 5 + Math.random() * 5;
+            const extraDegrees = Math.random() * 360;
+            const totalRotation = spins * 360 + extraDegrees;
+            
+            canvas.style.transform = `rotate(${currentRotation + totalRotation}deg)`;
+            currentRotation += totalRotation;
+
+            setTimeout(() => {
+                const normalizedRotation = currentRotation % 360;
+                console.log('Normalized Rotation:', normalizedRotation);
+                const segmentAngle = 360 / segments.length;
+                const adjustedRotation = (normalizedRotation + 360) % 360;
+                const segmentIndex = Math.floor(adjustedRotation / segmentAngle);
+                const result = segments[segmentIndex].text;
+
+
+                if (result === 'Death 💀') {
+                    resultDiv.style.background = 'rgba(255, 0, 0, 0.2)';
+                    resultDiv.textContent = `You got: ${result}! Sorry, better luck in the next life! 😵`;
+                } else {
+                    resultDiv.style.background = 'rgba(0, 255, 0, 0.2)';
+                    resultDiv.textContent = `You got: ${result}! 😭`;
+                }
+                
+                resultDiv.classList.add('show');
+
+                isSpinning = false;
+                spinBtn.disabled = false;
+            }, 4000);
+        }
+
+        drawWheel();
+        canvas.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+        
+        spinBtn.addEventListener('click', spinWheel);
+    </script>
+</body>
+</html>
